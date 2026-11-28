@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/logo.svg" alt="DocuChat logo" width="96" height="96" />
+  <img src="assets/images/docuchat-logo.png" alt="DocuChat logo" width="96" height="96" />
   <h1>DocuChat</h1>
   <p><strong>Your private, offline-first AI document assistant for Android.</strong></p>
 
