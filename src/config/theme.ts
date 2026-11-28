@@ -1,0 +1,66 @@
+import { MD3DarkTheme, MD3LightTheme, type MD3Theme } from 'react-native-paper';
+import { BRAND } from './brand';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+export const lightTheme: MD3Theme = {
+  ...MD3LightTheme,
+  dark: false,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: BRAND.coral,
+    onPrimary: '#FFFFFF',
+    primaryContainer: BRAND.blush,
+    onPrimaryContainer: BRAND.navyDeep,
+    secondary: BRAND.navySoft,
+    onSecondary: '#FFFFFF',
+    secondaryContainer: BRAND.coral,
+    onSecondaryContainer: '#FFFFFF',
+    tertiary: '#6E56AD',
+    tertiaryContainer: BRAND.lavender,
+    background: BRAND.canvas,
+    onBackground: BRAND.ink,
+    surface: BRAND.surface,
+    onSurface: BRAND.ink,
+    surfaceVariant: BRAND.tonal,
+    onSurfaceVariant: BRAND.muted,
+    outline: 'transparent',
+    outlineVariant: 'transparent',
+    error: BRAND.danger,
+    onError: '#FFFFFF',
+    errorContainer: '#FFE2DE',
+    onErrorContainer: '#68140E',
+  },
+  roundness: 22,
+};
+
+export const darkTheme: MD3Theme = {
+  ...MD3DarkTheme,
+  dark: true,
+  colors: {
+    ...MD3DarkTheme.colors,
+    primary: '#FF7A66',
+    onPrimary: '#2A0B05',
+    primaryContainer: '#5A2018',
+    onPrimaryContainer: '#FFDAD3',
+    secondary: '#9DBAF6',
+    onSecondary: '#0A1A3C',
+    secondaryContainer: BRAND.coral,
+    onSecondaryContainer: '#FFFFFF',
+    tertiary: '#C6B6FF',
+    tertiaryContainer: '#332A55',
+    background: '#0A1428',
+    onBackground: '#E6EAF4',
+    surface: '#101E38',
+    onSurface: '#E6EAF4',
+    surfaceVariant: '#1A2A48',
+    onSurfaceVariant: '#AEBBD3',
+    outline: 'transparent',
+    outlineVariant: 'transparent',
+    error: '#FF8A7A',
+    onError: '#3B0B07',
+    errorContainer: '#5A1E17',
+    onErrorContainer: '#FFDAD3',
+  },
+  roundness: 22,
+};

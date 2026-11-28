@@ -1,0 +1,1 @@
+/* Jest environment setup for pure logic tests. */

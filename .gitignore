@@ -1,0 +1,35 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/google-services.json
+*.apk
+*.aab
+*.jks
+*.keystore
+.DS_Store
+*.log
+coverage/
+
+# Secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+src/config/generated-secrets.ts
+
+# The standard Android debug keystore is safe to share; release keystores are not.
+!android/app/debug.keystore
+release-keys/
+
+# User data / generated databases must never be committed
+*.db
+*.sqlite
+*.sqlite3
+documents/
+
+# APK signing metadata
+*.idsig
