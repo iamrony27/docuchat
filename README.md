@@ -4,10 +4,18 @@
   <p><strong>Your private, offline-first AI document assistant for Android.</strong></p>
 
   <p>
-    <a href="https://github.com/iamrony27/docuchat/releases/latest"><img src="https://img.shields.io/badge/APK-v0.1.0-universal-FF6B5B?style=for-the-badge&logo=android" alt="Latest APK"></a>
+    <a href="https://github.com/iamrony27/docuchat/releases/latest"><img src="https://img.shields.io/github/v/release/iamrony27/docuchat?style=for-the-badge&logo=android&color=FF6B5B" alt="Latest release"></a>
     <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB?style=for-the-badge&logo=react" alt="React Native">
     <img src="https://img.shields.io/badge/Expo-58-000020?style=for-the-badge&logo=expo" alt="Expo">
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript">
+    <img src="https://img.shields.io/badge/platform-Android-3DDC84?style=for-the-badge&logo=android" alt="Platform Android">
+  </p>
+  <p>
+    <a href="https://github.com/iamrony27/docuchat/stargazers"><img src="https://img.shields.io/github/stars/iamrony27/docuchat?style=for-the-badge&logo=github" alt="Stars"></a>
+    <a href="https://github.com/iamrony27/docuchat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/iamrony27/docuchat?style=for-the-badge" alt="License"></a>
+    <a href="docs/TESTING.md"><img src="https://img.shields.io/badge/tests-22%20passing-brightgreen?style=for-the-badge" alt="Tests passing"></a>
+    <a href="https://github.com/iamrony27/docuchat/commits/main"><img src="https://img.shields.io/github/last-commit/iamrony27/docuchat?style=for-the-badge" alt="Last commit"></a>
+    <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge" alt="PRs welcome"></a>
   </p>
 
   <p>
