@@ -21,16 +21,28 @@ DocuChat turns your PDFs, DOCX files, photos and camera scans into a searchable 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-home.png" width="210" alt="Home"></td>
-    <td align="center"><img src="docs/screenshots/03-documents.png" width="210" alt="Documents"></td>
-    <td align="center"><img src="docs/screenshots/09-kb-card-light.png" width="210" alt="Knowledge base light"></td>
-    <td align="center"><img src="docs/screenshots/08-kb-card-dark.png" width="210" alt="Knowledge base dark"></td>
+    <td align="center"><img src="Screenshots/0.jpg" width="210" alt="DocuChat screenshot 0"></td>
+    <td align="center"><img src="Screenshots/1.jpg" width="210" alt="DocuChat screenshot 1"></td>
+    <td align="center"><img src="Screenshots/2.jpg" width="210" alt="DocuChat screenshot 2"></td>
+    <td align="center"><img src="Screenshots/3.jpg" width="210" alt="DocuChat screenshot 3"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Home</sub></td>
-    <td align="center"><sub>Library</sub></td>
-    <td align="center"><sub>Knowledge base · light</sub></td>
-    <td align="center"><sub>Knowledge base · dark</sub></td>
+    <td align="center"><sub>0</sub></td>
+    <td align="center"><sub>1</sub></td>
+    <td align="center"><sub>2</sub></td>
+    <td align="center"><sub>3</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="Screenshots/4.jpg" width="210" alt="DocuChat screenshot 4"></td>
+    <td align="center"><img src="Screenshots/5.jpg" width="210" alt="DocuChat screenshot 5"></td>
+    <td align="center"><img src="Screenshots/6.jpg" width="210" alt="DocuChat screenshot 6"></td>
+    <td align="center"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>4</sub></td>
+    <td align="center"><sub>5</sub></td>
+    <td align="center"><sub>6</sub></td>
+    <td align="center"></td>
   </tr>
 </table>
 
