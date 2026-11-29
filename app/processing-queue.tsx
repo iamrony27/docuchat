@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { ProgressBar, useTheme } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -23,6 +23,11 @@ export default function ProcessingQueue() {
     });
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+  // Live progress: keep the queue in sync while a job is running.
+  useEffect(() => {
+    const timer = setInterval(load, 1500);
+    return () => clearInterval(timer);
+  }, [load]);
 
   return (
     <Screen scroll={false} contentStyle={styles.screen}>

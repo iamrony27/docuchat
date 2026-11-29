@@ -54,21 +54,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      await getDatabase();
-      await backfillChatTitles();
-      const [mode, lang, consent, onboarding, name] = await Promise.all([
-        AsyncStorage.getItem('themeMode'),
-        getSetting('language', 'en'),
-        getCloudConsent(),
-        AsyncStorage.getItem('onboarded'),
-        AsyncStorage.getItem('userName'),
-      ]);
-      if (mode === 'light' || mode === 'dark' || mode === 'system') setThemeModeState(mode);
-      if (lang === 'bn' || lang === 'hi') setLanguageState(lang);
-      setCloudConsentState(consent);
-      setOnboarded(onboarding === '1');
-      setUserNameState(name ?? '');
-      setReady(true);
+      try {
+        await getDatabase();
+        await backfillChatTitles();
+        const [mode, lang, consent, onboarding, name] = await Promise.all([
+          AsyncStorage.getItem('themeMode'),
+          getSetting('language', 'en'),
+          getCloudConsent(),
+          AsyncStorage.getItem('onboarded'),
+          AsyncStorage.getItem('userName'),
+        ]);
+        if (mode === 'light' || mode === 'dark' || mode === 'system') setThemeModeState(mode);
+        if (lang === 'bn' || lang === 'hi') setLanguageState(lang);
+        setCloudConsentState(consent);
+        setOnboarded(onboarding === '1');
+        setUserNameState(name ?? '');
+      } catch (error) {
+        // A broken local database must not trap the app on the splash screen.
+        console.warn('DocuChat startup warning:', error);
+      } finally {
+        setReady(true);
+      }
     })();
   }, []);
 

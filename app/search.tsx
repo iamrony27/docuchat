@@ -14,15 +14,22 @@ export default function GlobalSearch() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<RetrievalResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let alive = true;
-    if (!query.trim()) { setResults([]); return; }
+    if (!query.trim()) { setResults([]); setError(''); return; }
     setLoading(true);
+    setError('');
     const timer = setTimeout(async () => {
       try {
         const rows = await retrieve(query, { topK: 30 });
         if (alive) setResults(rows);
+      } catch (err) {
+        if (alive) {
+          setResults([]);
+          setError(err instanceof Error ? err.message : 'Search failed.');
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -41,7 +48,8 @@ export default function GlobalSearch() {
         style={[styles.search, { backgroundColor: theme.colors.surfaceVariant }]}
       />
       {loading ? <Text style={styles.hint}>Searching…</Text> : null}
-      {!loading && query && results.length === 0 ? <Text style={styles.hint}>No results found.</Text> : null}
+      {!loading && error ? <Text style={[styles.hint, { color: BRAND.danger }]}>{error}</Text> : null}
+      {!loading && !error && query && results.length === 0 ? <Text style={styles.hint}>No results found.</Text> : null}
       <FlatList
         data={results}
         keyExtractor={(item) => item.chunkId}

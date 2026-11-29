@@ -9,9 +9,11 @@ import { AppBar } from '@/components/AppBar';
 import { Screen } from '@/components/Screen';
 import { BRAND } from '@/config/brand';
 import { processDocument } from '@/core/jobs/pipeline';
-import { getDocumentsDir, isSupported } from '@/core/storage/files';
+import { getCloudConsent } from '@/core/security/consent';
+import { getDocumentsDir } from '@/core/storage/files';
 import { insertDocument } from '@/db/documents';
 import type { DocumentRecord } from '@/core/types';
+import { useApp } from '@/state/AppContext';
 
 type Filter = 'color' | 'grayscale' | 'bw';
 const FILTER_CSS: Record<Filter, string> = {
@@ -23,6 +25,7 @@ const FILTER_CSS: Record<Filter, string> = {
 export default function ScannerEditor() {
   const params = useLocalSearchParams<{ pages?: string }>();
   const theme = useTheme();
+  const { t, askCloudConsent } = useApp();
   const initial = (() => { try { return JSON.parse(params.pages ?? '[]') as string[]; } catch { return []; } })();
   const [pages, setPages] = useState<string[]>(initial.filter((p) => p.endsWith('.jpg') || p.endsWith('.jpeg') || p.endsWith('.png') || p.startsWith('data:image')));
   const [filter, setFilter] = useState<Filter>('color');
@@ -71,7 +74,11 @@ export default function ScannerEditor() {
       let indexed = true;
       let detail = '';
       try {
-        await processDocument(doc.id, { allowCloudOcr: true });
+        const consent = await getCloudConsent();
+        const allowCloudOcr = consent === 'off'
+          ? await askCloudConsent(`${t('cloudConsentBody')}\n\n1 scanned document.`)
+          : true;
+        await processDocument(doc.id, { allowCloudOcr });
       } catch (error) {
         indexed = false;
         detail = error instanceof Error ? error.message : String(error);

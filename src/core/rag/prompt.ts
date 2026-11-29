@@ -27,6 +27,18 @@ export const INTERNET_REQUIRED: Record<Language, string> = {
   hi: 'AI उत्तर के लिए इंटरनेट आवश्यक है। इंटरनेट से जुड़कर फिर से प्रयास करें।',
 };
 
+export const CLOUD_DISABLED: Record<Language, string> = {
+  en: 'Cloud AI is turned off. Allow cloud AI to get an answer from your documents.',
+  bn: 'ক্লাউড এআই বন্ধ আছে। ডকুমেন্ট থেকে উত্তর পেতে ক্লাউড এআই অনুমোদন করুন।',
+  hi: 'क्लाउड AI बंद है। दस्तावेज़ों से उत्तर पाने के लिए क्लाउड AI की अनुमति दें।',
+};
+
+export const NO_PROVIDER: Record<Language, string> = {
+  en: 'No AI provider is configured. Add one in Settings → AI Providers.',
+  bn: 'কোনো এআই প্রোভাইডার কনফিগার করা নেই। সেটিংস → এআই প্রোভাইডারে একটি যোগ করুন।',
+  hi: 'कोई AI प्रदाता कॉन्फ़िगर नहीं है। सेटिंग्स → AI प्रदाता में एक जोड़ें।',
+};
+
 export interface HistoryMessage { role: 'user' | 'assistant'; content: string }
 
 export function buildMessages(

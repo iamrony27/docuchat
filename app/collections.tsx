@@ -24,17 +24,35 @@ export default function CollectionsScreen() {
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  const create = async () => {
+    if (!name.trim()) return;
+    try {
+      await createCollection(name.trim());
+      setName('');
+      setAdding(false);
+      load();
+      refreshLibrary();
+    } catch (error) {
+      Alert.alert('Could not create collection', error instanceof Error ? error.message : String(error));
+    }
+  };
+
   return (
     <Screen scroll={false} contentStyle={styles.screen}>
       <AppBar title={t('collections')} right={<IconButton icon="plus" onPress={() => setAdding(!adding)} />} />
       {adding ? (
         <View style={[styles.addBox, { backgroundColor: theme.colors.surfaceVariant }]}>
-          <TextInput placeholder="Collection name" value={name} onChangeText={setName} style={{ color: theme.colors.onSurface }} />
-          <Button mode="contained" onPress={async () => {
-            if (!name.trim()) return;
-            await createCollection(name.trim());
-            setName(''); setAdding(false); load(); refreshLibrary();
-          }}>Create</Button>
+          <TextInput
+            autoFocus
+            placeholder="Collection name"
+            placeholderTextColor={theme.colors.onSurfaceVariant}
+            value={name}
+            onChangeText={setName}
+            returnKeyType="done"
+            onSubmitEditing={create}
+            style={[styles.input, { color: theme.colors.onSurface, borderColor: theme.colors.outlineVariant }]}
+          />
+          <Button mode="contained" disabled={!name.trim()} onPress={create}>Create</Button>
         </View>
       ) : null}
       <FlatList
@@ -69,6 +87,7 @@ export default function CollectionsScreen() {
 const styles = StyleSheet.create({
   screen: { paddingTop: 12 },
   addBox: { borderRadius: 20, padding: 14, marginTop: 12, gap: 10 },
+  input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   list: { gap: 8, paddingTop: 14 },
   row: { flexDirection: 'row', alignItems: 'center', borderRadius: 18, padding: 14, gap: 12 },
   icon: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },

@@ -8,18 +8,33 @@ import { BrandMark } from '@/components/BrandMark';
 import { Screen } from '@/components/Screen';
 import { BRAND } from '@/config/brand';
 import { DEVELOPER_UPI, GITHUB_REPO_URL } from '@/config/support';
+import { providerBrand } from '@/config/providerBrand';
+import { activeProvider } from '@/config/providers';
 import { hasStarredRepo, markRepoStarred, unmarkRepoStarred } from '@/core/support/starPrompt';
+import type { AIProviderRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
 
-const version = Constants.expoConfig?.version ?? '0.1.3';
-const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 4;
+const version = Constants.expoConfig?.version ?? '0.1.4';
+const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 5;
 
 export default function AboutScreen() {
   const theme = useTheme();
   const { t } = useApp();
   const [starred, setStarred] = useState(false);
+  const [provider, setProvider] = useState<AIProviderRecord | null>(null);
 
   useEffect(() => { hasStarredRepo().then(setStarred).catch(() => {}); }, []);
+  useEffect(() => {
+    let alive = true;
+    activeProvider()
+      .then((next) => { if (alive) setProvider(next); })
+      .catch(() => { if (alive) setProvider(null); });
+    return () => { alive = false; };
+  }, []);
+
+  const providerLabel = provider
+    ? `${providerBrand(provider.protocol).name} · ${provider.modelId}`
+    : 'Not configured';
 
   const copyUpi = async () => {
     await Clipboard.setStringAsync(DEVELOPER_UPI);
@@ -41,7 +56,7 @@ export default function AboutScreen() {
 
       <View style={[styles.panel, { backgroundColor: theme.colors.surfaceVariant }]}>
         <Row label={t('version')} value={`${version} (${versionCode})`} theme={theme} />
-        <Row label="AI provider" value="NVIDIA NIM · Nemotron 120B Super" theme={theme} />
+        <Row label="AI provider" value={providerLabel} theme={theme} />
         <Row label="OCR" value="OCRia-nano-1 (native) / consented cloud OCR" theme={theme} />
         <Row label="Search" value="SQLite FTS5 + vector similarity" theme={theme} />
         <Row label="License" value="MIT (app code)" theme={theme} />

@@ -1,6 +1,14 @@
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Animated, { FadeInRight, FadeOutLeft } from 'react-native-reanimated';
@@ -68,17 +76,23 @@ export default function Onboarding() {
   if (enteringName) {
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]}>
+        <View style={styles.top}>
+          <BrandMark size={42} />
+          <Button onPress={() => finish()}>{t('skip')}</Button>
+        </View>
         <KeyboardAvoidingView
           style={styles.nameContainer}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <View style={styles.top}>
-            <BrandMark size={42} />
-            <Button onPress={() => finish()}>{t('skip')}</Button>
-          </View>
-          <View style={styles.slide}>
-            <View style={[styles.orb, { backgroundColor: BRAND.sky }]}>
-              <BrandMark size={100} />
+          <ScrollView
+            style={styles.nameScrollView}
+            contentContainerStyle={styles.nameScrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={[styles.orb, styles.nameOrb, { backgroundColor: BRAND.sky }]}>
+              <BrandMark size={72} />
             </View>
             <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('nameTitle')}</Text>
             <Text style={[styles.body, { color: theme.colors.onSurfaceVariant }]}>{t('nameBody')}</Text>
@@ -92,8 +106,6 @@ export default function Onboarding() {
               onSubmitEditing={() => { if (name.trim()) void finish(name); }}
               style={[styles.nameInput, { color: theme.colors.onSurface, backgroundColor: theme.colors.surfaceVariant }]}
             />
-          </View>
-          <View style={styles.bottom}>
             <Button
               mode="contained"
               disabled={!name.trim()}
@@ -103,7 +115,7 @@ export default function Onboarding() {
             >
               {t('continueButton')}
             </Button>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     );
@@ -183,6 +195,9 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
   nameContainer: { flex: 1 },
+  nameScrollView: { flex: 1 },
+  nameScrollContent: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', paddingTop: 8, paddingBottom: 32 },
+  nameOrb: { width: 132, height: 132, borderRadius: 66, marginBottom: 16 },
   nameInput: {
     borderRadius: 16,
     paddingHorizontal: 16,

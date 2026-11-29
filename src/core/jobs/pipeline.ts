@@ -1,6 +1,13 @@
 import { NativeModules } from 'react-native';
 import { activeProvider } from '@/config/providers';
-import { deleteChunksForDocument, getDocument, insertChunks, insertPage, updateDocumentStatus } from '@/db/documents';
+import {
+  deleteChunksForDocument,
+  getDocument,
+  getPages,
+  insertChunks,
+  insertPage,
+  updateDocumentStatus,
+} from '@/db/documents';
 import { upsertJob } from '@/db/jobs';
 import { setSetting } from '@/db/database';
 import { embedTexts } from '../embeddings';
@@ -130,6 +137,68 @@ export async function processDocument(documentId: string, options: ProcessOption
     await upsertJob(documentId, 'failed', 1, message);
     throw error;
   }
+}
+
+/**
+ * Rebuilds chunks and embeddings from the text already stored in the pages
+ * table. Used after manual text edits and by "Rebuild knowledge base" so user
+ * corrections are never overwritten by re-extracting the original file.
+ */
+export async function reindexFromPages(documentId: string, options: ProcessOptions = {}): Promise<void> {
+  const doc = await getDocument(documentId);
+  if (!doc) throw new Error('Document not found.');
+  const pages = await getPages(documentId);
+  if (!pages.length) {
+    await processDocument(documentId, options);
+    return;
+  }
+  const provider = await activeProvider();
+  const allowRemoteEmbeddings = options.allowRemoteEmbeddings ?? false;
+
+  try {
+    await upsertJob(documentId, 'chunking', 0.62);
+    await updateDocumentStatus(documentId, 'chunking');
+    const blocks: TextBlock[] = pages.map((page) => ({
+      type: 'paragraph',
+      text: page.text,
+      pageNumber: page.pageNumber,
+    }));
+    const drafts = chunkBlocks({
+      documentId: doc.id,
+      documentName: doc.name,
+      blocks,
+    });
+    await deleteChunksForDocument(documentId);
+
+    await upsertJob(documentId, 'embedding', 0.78);
+    await updateDocumentStatus(documentId, 'embedding');
+    const embedded = await embedTexts(
+      drafts.map((d) => `${d.sectionTitle ? `${d.sectionTitle}\n` : ''}${d.text}`),
+      { provider, inputType: 'passage', allowRemote: allowRemoteEmbeddings }
+    );
+    await insertChunks(drafts.map((d, i) => ({
+      ...d,
+      embedding: embedded.vectors[i] ?? null,
+      embeddingModel: embedded.model,
+    })));
+
+    const textLength = pages.reduce((sum, page) => sum + page.text.length, 0);
+    await updateDocumentStatus(documentId, 'indexed', undefined, pages.length, textLength);
+    await upsertJob(documentId, 'indexed', 1);
+    await setSetting('lastIndexedAt', String(Date.now()));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await updateDocumentStatus(documentId, 'failed', message);
+    await upsertJob(documentId, 'failed', 1, message);
+    throw error;
+  }
+}
+
+/** Reuses stored page text when available, otherwise runs the full pipeline. */
+export async function reprocessDocument(documentId: string, options: ProcessOptions = {}): Promise<void> {
+  const pages = await getPages(documentId);
+  if (pages.length) return reindexFromPages(documentId, options);
+  return processDocument(documentId, options);
 }
 
 /** Controlled sequential queue: never loads many files into memory at once. */

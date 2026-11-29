@@ -5,7 +5,14 @@ import { getCloudConsent, consumeOneTimeConsent } from '../security/consent';
 import { chatWithProvider, type ChatMessageInput } from '../providers/adapters';
 import { retrieve } from '../retrieval/hybrid';
 import type { ChatMessageRecord, Citation } from '../types';
-import { buildMessages, detectLanguage, INTERNET_REQUIRED, NOT_FOUND } from './prompt';
+import {
+  buildMessages,
+  CLOUD_DISABLED,
+  detectLanguage,
+  INTERNET_REQUIRED,
+  NO_PROVIDER,
+  NOT_FOUND,
+} from './prompt';
 import { isNetworkError } from '../network';
 
 export interface AnswerOptions {
@@ -84,7 +91,12 @@ export async function answerQuestion(options: AnswerOptions): Promise<AnswerResu
     }
   } else {
     grounded = false;
-    answer = INTERNET_REQUIRED[language];
+    const configured = Boolean(provider?.enabled && provider.apiKey);
+    answer = !configured
+      ? NO_PROVIDER[language]
+      : consent === 'off'
+        ? CLOUD_DISABLED[language]
+        : INTERNET_REQUIRED[language];
   }
 
   const citations: Citation[] = grounded

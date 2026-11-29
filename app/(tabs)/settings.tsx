@@ -1,17 +1,20 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import Constants from 'expo-constants';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '@/components/BrandMark';
 import { ProviderLogo } from '@/components/ProviderLogo';
 import { BRAND } from '@/config/brand';
+import { providerBrand } from '@/config/providerBrand';
+import { activeProvider } from '@/config/providers';
+import type { AIProviderRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
 
-const version = Constants.expoConfig?.version ?? '0.1.0';
-const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 1;
+const version = Constants.expoConfig?.version ?? '0.1.4';
+const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 5;
 
 const GROUPS: {
   title: 'appearance' | 'language' | 'privacy' | 'storage' | 'about';
@@ -29,7 +32,22 @@ const GROUPS: {
 
 export default function SettingsTab() {
   const theme = useTheme();
-  const { t, userName } = useApp();
+  const { t, userName, libraryVersion } = useApp();
+  const [provider, setProvider] = useState<AIProviderRecord | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    activeProvider()
+      .then((next) => { if (alive) setProvider(next); })
+      .catch(() => { if (alive) setProvider(null); });
+    return () => { alive = false; };
+  }, [libraryVersion]));
+
+  const providerReady = Boolean(provider?.enabled && provider.apiKey);
+  const providerLabel = provider
+    ? `${providerBrand(provider.protocol).name} · ${provider.modelId}`
+    : 'Not configured';
+  const providerStatus = providerReady ? t('connected') : t('notConfigured');
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top']}>
@@ -42,10 +60,10 @@ export default function SettingsTab() {
           style={[styles.providerRow, { backgroundColor: BRAND.navy }]}
           onPress={() => router.push('/providers')}
         >
-          <ProviderLogo protocol="nvidia" size={36} />
+          <ProviderLogo protocol={provider?.protocol ?? 'nvidia'} size={36} />
           <View style={styles.providerText}>
             <Text style={styles.providerTitle}>{t('aiProviders')}</Text>
-            <Text style={styles.providerSub}>NVIDIA · Nemotron 120B Super · {t('connected')}</Text>
+            <Text style={styles.providerSub} numberOfLines={1}>{providerLabel} · {providerStatus}</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={20} color="#FFFFFF" />
         </TouchableOpacity>

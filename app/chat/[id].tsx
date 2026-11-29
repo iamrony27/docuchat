@@ -100,7 +100,18 @@ export default function ChatConversation() {
       refreshLibrary();
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 120);
     } catch (error) {
-      Alert.alert('Answer failed', error instanceof Error ? error.message : String(error));
+      const detail = error instanceof Error ? error.message : String(error);
+      const failure: ChatMessageRecord = {
+        id: `msg_${Date.now()}_error`,
+        chatId: id,
+        role: 'assistant',
+        content: `Answer failed: ${detail}`,
+        citations: [],
+        grounded: false,
+        createdAt: Date.now(),
+      };
+      setMessages((prev) => [...prev, failure]);
+      await insertMessage(failure).catch(() => undefined);
     } finally { setSending(false); }
   };
 

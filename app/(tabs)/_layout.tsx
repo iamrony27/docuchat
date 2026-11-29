@@ -16,7 +16,7 @@ export default function TabLayout() {
       tabBar={() => (
         <AnimatedTabBar
           active={active}
-          onNavigate={(route) => router.push(`/(tabs)/${route}` as never)}
+          onNavigate={(route) => router.navigate(`/(tabs)/${route}` as never)}
         />
       )}
     >

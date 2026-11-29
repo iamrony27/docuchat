@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Button, Switch, useTheme } from 'react-native-paper';
 import { PROVIDER_BRANDS, providerBrand } from '@/config/providerBrand';
 import { PROTOCOL_DEFAULTS } from '@/config/providers';
@@ -52,7 +52,7 @@ export function ProviderForm({ initial }: { initial?: AIProviderRecord }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <View style={styles.container}>
       <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>Protocol</Text>
       <View style={styles.protocolGrid}>
         {PROTOCOLS.map((protocol) => {
@@ -113,7 +113,7 @@ export function ProviderForm({ initial }: { initial?: AIProviderRecord }) {
         <Switch value={Boolean(form.isDefault)} onValueChange={(v) => set({ isDefault: v ? 1 : 0 })} />
       </View>
       <Button mode="contained" onPress={save} style={styles.save} contentStyle={styles.saveContent}>Save provider</Button>
-    </ScrollView>
+    </View>
   );
 }
 

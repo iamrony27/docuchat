@@ -17,7 +17,6 @@ export default function UploadScreen() {
   const theme = useTheme();
   const { t, refreshLibrary, askCloudConsent } = useApp();
   const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
 
@@ -62,6 +61,13 @@ export default function UploadScreen() {
           textLength: 0,
         });
       }
+      if (!docs.length) {
+        setMessage(
+          `Those files are already in your library.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${unsupported ? ` ${unsupported} unsupported skipped.` : ''}`
+        );
+        return;
+      }
+
       for (const doc of docs) await insertDocument(doc);
       refreshLibrary();
 
@@ -85,7 +91,6 @@ export default function UploadScreen() {
         }
       });
     } catch (error) {
-      setBusy(false);
       Alert.alert('Import failed', error instanceof Error ? error.message : String(error));
     }
   };

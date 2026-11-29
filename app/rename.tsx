@@ -5,11 +5,11 @@ import { Button, useTheme } from 'react-native-paper';
 import { AppBar } from '@/components/AppBar';
 import { Screen } from '@/components/Screen';
 import { renameChat } from '@/db/chats';
-import { renameDocument } from '@/db/documents';
+import { renameCollection, renameDocument } from '@/db/documents';
 
 export default function RenameScreen() {
   const { kind, id, current } = useLocalSearchParams<{
-    kind: 'chat' | 'document';
+    kind: 'chat' | 'document' | 'collection';
     id: string;
     current: string;
   }>();
@@ -20,13 +20,16 @@ export default function RenameScreen() {
     const next = value.trim();
     if (!next || !id) return;
     if (kind === 'chat') await renameChat(id, next);
+    else if (kind === 'collection') await renameCollection(id, next);
     else await renameDocument(id, next);
     router.back();
   };
 
+  const title = kind === 'chat' ? 'Rename chat' : kind === 'collection' ? 'Rename collection' : 'Rename document';
+
   return (
     <Screen>
-      <AppBar title={kind === 'chat' ? 'Rename chat' : 'Rename document'} />
+      <AppBar title={title} />
       <View style={[styles.panel, { backgroundColor: theme.colors.surfaceVariant }]}>
         <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>New name</Text>
         <TextInput

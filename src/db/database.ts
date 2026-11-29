@@ -23,7 +23,11 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
         });
       }
       return db;
-    })();
+    })().catch((error) => {
+      // Allow a later call to retry instead of caching a rejected promise forever.
+      databasePromise = null;
+      throw error;
+    });
   }
   return databasePromise;
 }

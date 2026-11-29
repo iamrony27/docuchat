@@ -8,8 +8,8 @@ import { Screen } from '@/components/Screen';
 import { BRAND } from '@/config/brand';
 import { getStats } from '@/db/documents';
 import { getSetting, setSetting } from '@/db/database';
-import { deleteChunksForDocument, listDocuments } from '@/db/documents';
-import { processQueue } from '@/core/jobs/pipeline';
+import { listDocuments } from '@/db/documents';
+import { reprocessDocument } from '@/core/jobs/pipeline';
 import { useApp } from '@/state/AppContext';
 
 export default function KnowledgeBaseScreen() {
@@ -28,17 +28,28 @@ export default function KnowledgeBaseScreen() {
     setRebuilding(true);
     try {
       const docs = await listDocuments();
-      for (const doc of docs) await deleteChunksForDocument(doc.id);
-      const summary = await processQueue(docs.map((d) => d.id), { allowCloudOcr: false });
+      const succeeded: string[] = [];
+      const failed: { id: string; error: string }[] = [];
+      for (const doc of docs) {
+        try {
+          // Reuses stored page text when present so user edits survive a rebuild.
+          await reprocessDocument(doc.id, { allowCloudOcr: false });
+          succeeded.push(doc.id);
+        } catch (error) {
+          failed.push({ id: doc.id, error: error instanceof Error ? error.message : String(error) });
+        }
+      }
       await setSetting('lastIndexedAt', String(Date.now()));
       refreshLibrary();
       load();
-      if (summary.failed.length) {
+      if (failed.length) {
         Alert.alert(
           'Rebuild finished with errors',
-          `${summary.succeeded.length} document(s) indexed, ${summary.failed.length} failed. Open Processing queue for details.`
+          `${succeeded.length} document(s) indexed, ${failed.length} failed. Open Processing queue for details.`
         );
       }
+    } catch (error) {
+      Alert.alert('Rebuild failed', error instanceof Error ? error.message : String(error));
     } finally { setRebuilding(false); }
   };
 

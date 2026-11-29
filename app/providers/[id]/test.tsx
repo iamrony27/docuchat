@@ -22,9 +22,15 @@ export default function ProviderTest() {
 
   const run = async () => {
     if (!provider) return;
-    setLoading(true); setResult(null);
-    setResult(await testProviderConnection(provider));
-    setLoading(false);
+    setLoading(true);
+    setResult(null);
+    try {
+      setResult(await testProviderConnection(provider));
+    } catch (error) {
+      setResult({ ok: false, detail: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

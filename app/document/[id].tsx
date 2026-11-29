@@ -1,7 +1,7 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Button, IconButton, SegmentedButtons, useTheme } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -15,7 +15,7 @@ import { exportPdfToUri } from '@/core/export/pdf';
 import { exportDocxToUri } from '@/core/export/docx';
 import { getCloudConsent } from '@/core/security/consent';
 import {
-  deleteDocument, getDocument, getPages, renameDocument, toggleFavorite,
+  deleteDocument, getDocument, getPages, toggleFavorite,
 } from '@/db/documents';
 import type { DocumentRecord, PageRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
@@ -35,7 +35,6 @@ export default function DocumentDetail() {
     getPages(id).then(setPages);
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
-  useEffect(() => { load(); }, [load]);
 
   if (!doc) return <Screen><AppBar title="Document" /><Text style={{ color: theme.colors.onSurface }}>Loading…</Text></Screen>;
 
@@ -105,11 +104,11 @@ export default function DocumentDetail() {
       )}
 
       <View style={[styles.meta, { backgroundColor: theme.colors.surfaceVariant }]}>
-        <Meta label="Status" value={doc.status} />
-        <Meta label="Type" value={doc.kind.toUpperCase()} />
-        <Meta label="Pages" value={String(doc.pageCount)} />
-        <Meta label="Imported" value={new Date(doc.importedAt).toLocaleString()} />
-        <Meta label="Text length" value={`${doc.textLength} chars`} />
+        <Meta label="Status" value={doc.status} color={theme.colors.onSurfaceVariant} />
+        <Meta label="Type" value={doc.kind.toUpperCase()} color={theme.colors.onSurfaceVariant} />
+        <Meta label="Pages" value={String(doc.pageCount)} color={theme.colors.onSurfaceVariant} />
+        <Meta label="Imported" value={new Date(doc.importedAt).toLocaleString()} color={theme.colors.onSurfaceVariant} />
+        <Meta label="Text length" value={`${doc.textLength} chars`} color={theme.colors.onSurfaceVariant} />
         {doc.error ? <Text style={{ color: BRAND.danger, marginTop: 8 }}>{doc.error}</Text> : null}
       </View>
 
@@ -140,8 +139,13 @@ export default function DocumentDetail() {
   );
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
-  return <View style={styles.metaRow}><Text style={styles.metaLabel}>{label}</Text><Text style={styles.metaValue} numberOfLines={1}>{value}</Text></View>;
+function Meta({ label, value, color }: { label: string; value: string; color?: string }) {
+  return (
+    <View style={styles.metaRow}>
+      <Text style={[styles.metaLabel, { color }]}>{label}</Text>
+      <Text style={styles.metaValue} numberOfLines={1}>{value}</Text>
+    </View>
+  );
 }
 function formatBytes(size: number) { return size < 1048576 ? `${(size / 1024).toFixed(0)} KB` : `${(size / 1048576).toFixed(1)} MB`; }
 
