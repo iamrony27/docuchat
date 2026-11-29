@@ -60,12 +60,12 @@ export DOCUCHAT_RELEASE_KEY_PASSWORD=...
 
 Never commit the keystore, passwords, `.env.local` or `src/config/generated-secrets.ts`.
 
-The published `releases/DocuChat-v0.1.0-universal.apk` was signed with an owner-controlled keystore stored outside the repository, then verified with `apksigner` and checked with `zipalign -c -v 4`. Because the signing key differs from the debug build, uninstall any older debug installation before installing the release APK.
+The published `releases/DocuChat-v0.1.6-universal.apk` was signed with an owner-controlled keystore stored outside the repository, then verified with `apksigner` (V2, CN=DocuChat) and checked with `zipalign -c -v 4`. Because the signing key differs from the debug build, uninstall any older debug installation before installing the release APK. Its SHA-256 is `95321f5f724f4304dafe0cc69a5d57e579b7138cbef05b326cdaeaeecd9f1438`.
 
 ## Release artifacts
 
 - Source: <https://github.com/iamrony27/docuchat>
-- APK: <https://github.com/iamrony27/docuchat/releases/download/v0.1.0/DocuChat-v0.1.0-universal.apk>
+- APK: <https://github.com/iamrony27/docuchat/releases/download/v0.1.6/DocuChat-v0.1.6-universal.apk>
 
 ## Before a future production release
 
