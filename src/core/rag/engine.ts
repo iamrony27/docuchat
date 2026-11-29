@@ -53,12 +53,20 @@ export async function answerQuestion(options: AnswerOptions): Promise<AnswerResu
   } else if (!results.length) {
     answer = NOT_FOUND[language];
   } else if (canUseCloud && provider) {
+    const controller = new AbortController();
+    const timedOut = { value: false };
+    const timeout = setTimeout(() => {
+      timedOut.value = true;
+      controller.abort();
+    }, 15000);
+    const forwardAbort = () => controller.abort();
+    options.signal?.addEventListener('abort', forwardAbort, { once: true });
     try {
       const messages: ChatMessageInput[] = buildMessages(question, results, history, language, options.userName);
       const response = await chatWithProvider(provider, messages, {
         maxTokens: 1400,
         temperature: 0.1,
-        signal: options.signal,
+        signal: controller.signal,
       });
       answer = response.text.trim() || NOT_FOUND[language];
       usedCloud = true;
@@ -67,9 +75,12 @@ export async function answerQuestion(options: AnswerOptions): Promise<AnswerResu
       if (options.signal?.aborted) throw error;
       usedCloud = false;
       grounded = false;
-      answer = isNetworkError(error)
+      answer = timedOut.value || isNetworkError(error)
         ? INTERNET_REQUIRED[language]
         : `${provider.name}: ${error instanceof Error ? error.message : 'AI provider unavailable'}`;
+    } finally {
+      clearTimeout(timeout);
+      options.signal?.removeEventListener('abort', forwardAbort);
     }
   } else {
     grounded = false;

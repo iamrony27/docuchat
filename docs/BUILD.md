@@ -45,7 +45,7 @@ cd android
 Output: `android/app/build/outputs/apk/release/app-release.apk`
 
 Verified ABIs: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`.
-Verified manifest: `minSdkVersion=24`, `targetSdkVersion=36`, package `com.docuchat.app`, source version `0.1.1 (2)`.
+Verified manifest: `minSdkVersion=24`, `targetSdkVersion=36`, package `com.docuchat.app`, source version `0.1.3 (4)`.
 
 ## Signing a release
 

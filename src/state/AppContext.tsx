@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import { darkTheme, lightTheme, type ThemeMode } from '@/config/theme';
 import { getDatabase, getSetting, setSetting } from '@/db/database';
@@ -11,6 +11,11 @@ import {
   setUiLanguage as persistLanguage,
   type CloudConsent,
 } from '@/core/security/consent';
+
+export interface ConsentRequest {
+  body: string;
+  resolve: (allowed: boolean) => void;
+}
 
 interface AppContextValue {
   ready: boolean;
@@ -28,6 +33,9 @@ interface AppContextValue {
   setUserName: (name: string) => Promise<void>;
   libraryVersion: number;
   refreshLibrary: () => void;
+  consentPrompt: ConsentRequest | null;
+  askCloudConsent: (body: string) => Promise<boolean>;
+  answerConsentPrompt: (value: CloudConsent) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -41,6 +49,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [onboarded, setOnboarded] = useState(false);
   const [userName, setUserNameState] = useState('');
   const [libraryVersion, setLibraryVersion] = useState(0);
+  const [consentPrompt, setConsentPrompt] = useState<ConsentRequest | null>(null);
+  const consentPromptRef = useRef<ConsentRequest | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -78,6 +88,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await persistCloudConsent(value);
   }, []);
 
+  const askCloudConsent = useCallback((body: string) => new Promise<boolean>((resolve) => {
+    if (consentPromptRef.current) consentPromptRef.current.resolve(false);
+    const request = { body, resolve };
+    consentPromptRef.current = request;
+    setConsentPrompt(request);
+  }), []);
+
+  const answerConsentPrompt = useCallback(async (value: CloudConsent) => {
+    const request = consentPromptRef.current;
+    if (!request) return;
+    consentPromptRef.current = null;
+    setConsentPrompt(null);
+    await setCloudConsent(value);
+    request.resolve(value !== 'off');
+  }, [setCloudConsent]);
+
   const completeOnboarding = useCallback(async () => {
     setOnboarded(true);
     await AsyncStorage.setItem('onboarded', '1');
@@ -101,10 +127,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ready, themeMode, setThemeMode, theme, language, setLanguage, t,
       cloudConsent, setCloudConsent, onboarded, completeOnboarding,
       userName, setUserName, libraryVersion, refreshLibrary,
+      consentPrompt, askCloudConsent, answerConsentPrompt,
     }),
     [ready, themeMode, setThemeMode, theme, language, setLanguage, t, cloudConsent,
       setCloudConsent, onboarded, completeOnboarding, userName, setUserName,
-      libraryVersion, refreshLibrary]
+      libraryVersion, refreshLibrary, consentPrompt, askCloudConsent, answerConsentPrompt]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

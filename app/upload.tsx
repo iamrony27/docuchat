@@ -10,13 +10,12 @@ import { BRAND } from '@/config/brand';
 import { enqueueIndexing } from '@/core/jobs/backgroundIndexer';
 import { findByHash, insertDocument } from '@/db/documents';
 import { persistFile, isSupported } from '@/core/storage/files';
-import { setCloudConsent } from '@/core/security/consent';
 import type { DocumentRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
 
 export default function UploadScreen() {
   const theme = useTheme();
-  const { t, refreshLibrary } = useApp();
+  const { t, refreshLibrary, askCloudConsent } = useApp();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
@@ -66,17 +65,9 @@ export default function UploadScreen() {
       for (const doc of docs) await insertDocument(doc);
       refreshLibrary();
 
-      const useCloud = await new Promise<boolean>((resolve) => {
-        Alert.alert(
-          t('cloudConsentTitle'),
-          `${t('cloudConsentBody')}\n\n${docs.length} document(s) selected.`,
-          [
-            { text: t('keepLocal'), style: 'cancel', onPress: () => resolve(false) },
-            { text: t('allowOnce'), onPress: async () => { await setCloudConsent('once'); resolve(true); } },
-            { text: t('alwaysAllow'), onPress: async () => { await setCloudConsent('always'); resolve(true); } },
-          ]
-        );
-      });
+      const useCloud = await askCloudConsent(
+        `${t('cloudConsentBody')}\n\n${docs.length} document(s) selected.`
+      );
 
       setMessage(
         `Indexing ${docs.length} document(s) in the background — you can leave this screen.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${unsupported ? ` ${unsupported} unsupported skipped.` : ''}`

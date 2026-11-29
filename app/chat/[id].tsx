@@ -24,7 +24,7 @@ import { BRAND } from '@/config/brand';
 import { answerQuestion } from '@/core/rag/engine';
 import { titleFromQuestion } from '@/core/rag/prompt';
 import { enqueueIndexing } from '@/core/jobs/backgroundIndexer';
-import { getCloudConsent, setCloudConsent } from '@/core/security/consent';
+import { getCloudConsent } from '@/core/security/consent';
 import { isSupported, persistFile } from '@/core/storage/files';
 import { findByHash, insertDocument } from '@/db/documents';
 import { getChat, insertMessage, listMessages, renameChat } from '@/db/chats';
@@ -36,7 +36,7 @@ export default function ChatConversation() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { t, refreshLibrary, userName } = useApp();
+  const { t, refreshLibrary, userName, askCloudConsent } = useApp();
   const [messages, setMessages] = useState<ChatMessageRecord[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -93,13 +93,7 @@ export default function ChatConversation() {
     try {
       const consent = await getCloudConsent();
       if (consent === 'off') {
-        const granted = await new Promise<boolean>((resolve) => {
-          Alert.alert(t('cloudConsentTitle'), `${t('cloudConsentBody')}\n\n${t('notFound')}`, [
-            { text: t('keepLocal'), style: 'cancel', onPress: () => resolve(false) },
-            { text: t('allowOnce'), onPress: async () => { await setCloudConsent('once'); resolve(true); } },
-            { text: t('alwaysAllow'), onPress: async () => { await setCloudConsent('always'); resolve(true); } },
-          ]);
-        });
+        await askCloudConsent(`${t('cloudConsentBody')}\n\n${t('notFound')}`);
       }
       const result = await answerQuestion({ question, chatId: id, userName });
       setMessages((prev) => [...prev, result.message]);
@@ -161,13 +155,9 @@ export default function ChatConversation() {
         return;
       }
 
-      const useCloud = await new Promise<boolean>((resolve) => {
-        Alert.alert(t('cloudConsentTitle'), `${t('cloudConsentBody')}\n\n${docs.length} file(s) selected.`, [
-          { text: t('keepLocal'), style: 'cancel', onPress: () => resolve(false) },
-          { text: t('allowOnce'), onPress: async () => { await setCloudConsent('once'); resolve(true); } },
-          { text: t('alwaysAllow'), onPress: async () => { await setCloudConsent('always'); resolve(true); } },
-        ]);
-      });
+      const useCloud = await askCloudConsent(
+        `${t('cloudConsentBody')}\n\n${docs.length} file(s) selected.`
+      );
 
       void enqueueIndexing(docs.map((doc) => doc.id), { allowCloudOcr: useCloud });
     } catch (error) {

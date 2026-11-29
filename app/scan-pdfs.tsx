@@ -15,7 +15,6 @@ import { AppBar } from '@/components/AppBar';
 import { Screen } from '@/components/Screen';
 import { BRAND } from '@/config/brand';
 import { enqueueIndexing } from '@/core/jobs/backgroundIndexer';
-import { setCloudConsent } from '@/core/security/consent';
 import {
   pickPdfs,
   scanPdfsInFolder,
@@ -29,7 +28,7 @@ import { useApp } from '@/state/AppContext';
 
 export default function ScanPdfsScreen() {
   const theme = useTheme();
-  const { t, refreshLibrary } = useApp();
+  const { t, refreshLibrary, askCloudConsent } = useApp();
   const [files, setFiles] = useState<DevicePdf[]>([]);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [scanning, setScanning] = useState(false);
@@ -138,17 +137,9 @@ export default function ScanPdfsScreen() {
         return;
       }
 
-      const useCloud = await new Promise<boolean>((resolve) => {
-        Alert.alert(
-          t('cloudConsentTitle'),
-          `${t('cloudConsentBody')}\n\n${docs.length} PDF${docs.length === 1 ? '' : 's'} selected.`,
-          [
-            { text: t('keepLocal'), style: 'cancel', onPress: () => resolve(false) },
-            { text: t('allowOnce'), onPress: async () => { await setCloudConsent('once'); resolve(true); } },
-            { text: t('alwaysAllow'), onPress: async () => { await setCloudConsent('always'); resolve(true); } },
-          ]
-        );
-      });
+      const useCloud = await askCloudConsent(
+        `${t('cloudConsentBody')}\n\n${docs.length} PDF${docs.length === 1 ? '' : 's'} selected.`
+      );
 
       setMessage(
         `Indexing ${docs.length} PDF${docs.length === 1 ? '' : 's'} in the background — you can leave this screen.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${failures ? ` ${failures} unreadable.` : ''}`

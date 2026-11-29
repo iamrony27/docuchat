@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { GITHUB_REPO_URL } from '@/config/support';
 import { markRepoStarred, shouldPromptForStar } from '@/core/support/starPrompt';
 import { ProcessingBanner } from '@/components/ProcessingBanner';
+import { ConsentDialog } from '@/components/ConsentDialog';
 import { AppProvider, useApp } from '@/state/AppContext';
 
 function RootNavigator() {
@@ -73,6 +74,7 @@ function RootNavigator() {
         <Stack.Screen name="rename" />
       </Stack>
       <ProcessingBanner />
+      <ConsentDialog />
     </PaperProvider>
   );
 }
