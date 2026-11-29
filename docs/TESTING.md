@@ -2,7 +2,7 @@
 
 ## Executed in this environment
 
-`npm test` — 5 suites, 20 tests passed:
+`npm test` — 6 suites, 25 tests passed:
 
 | Suite | Covers |
 | --- | --- |
@@ -75,7 +75,7 @@ A test PDF (`Purchase_Invoice.pdf`) and its chat were intentionally left on the 
 - Local learning: thumbs-down/school action on answer #2 → entered correction "The paper was written by Ashish Vaswani" → saved.
 - Re-asking "Who wrote this paper?" after restart returned the **user-taught answer verbatim** with source chips — local self-improvement verified.
 - Evidence: `docs/screenshots/emulator-rag/01-title.png` … `05-out-of-topic.png`.
-- `npx tsc --noEmit` passed; `npm test` → 22/22 passed.
+- `npx tsc --noEmit` passed; `npm test` → 25/25 passed.
 
 ## Not yet executed
 

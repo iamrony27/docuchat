@@ -20,6 +20,13 @@ export const NOT_FOUND: Record<Language, string> = {
   hi: 'आपके अपलोड किए गए दस्तावेज़ों में यह जानकारी नहीं मिली।',
 };
 
+/** Chat needs a model. Never dump raw excerpts when the provider cannot be reached. */
+export const INTERNET_REQUIRED: Record<Language, string> = {
+  en: 'Internet is required for AI answers. Connect to the internet and try again.',
+  bn: 'AI উত্তরের জন্য ইন্টারনেট প্রয়োজন। ইন্টারনেট সংযোগ করে আবার চেষ্টা করুন।',
+  hi: 'AI उत्तर के लिए इंटरनेट आवश्यक है। इंटरनेट से जुड़कर फिर से प्रयास करें।',
+};
+
 export interface HistoryMessage { role: 'user' | 'assistant'; content: string }
 
 export function buildMessages(

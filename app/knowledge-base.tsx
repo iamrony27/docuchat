@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { AppBar } from '@/components/AppBar';
@@ -29,10 +29,16 @@ export default function KnowledgeBaseScreen() {
     try {
       const docs = await listDocuments();
       for (const doc of docs) await deleteChunksForDocument(doc.id);
-      await processQueue(docs.map((d) => d.id), { allowCloudOcr: false });
+      const summary = await processQueue(docs.map((d) => d.id), { allowCloudOcr: false });
       await setSetting('lastIndexedAt', String(Date.now()));
       refreshLibrary();
       load();
+      if (summary.failed.length) {
+        Alert.alert(
+          'Rebuild finished with errors',
+          `${summary.succeeded.length} document(s) indexed, ${summary.failed.length} failed. Open Processing queue for details.`
+        );
+      }
     } finally { setRebuilding(false); }
   };
 

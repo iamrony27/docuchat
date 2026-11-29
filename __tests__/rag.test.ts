@@ -1,6 +1,6 @@
 import { chunkBlocks } from '@/core/text/chunker';
 import { localEmbed, cosineSimilarity } from '@/core/embeddings/hash';
-import { buildMessages, detectLanguage, NOT_FOUND, offlineAnswer, titleFromQuestion } from '@/core/rag/prompt';
+import { buildMessages, detectLanguage, INTERNET_REQUIRED, NOT_FOUND, offlineAnswer, titleFromQuestion } from '@/core/rag/prompt';
 import type { RetrievalResult, TextBlock } from '@/core/types';
 
 const corpus = [
@@ -76,6 +76,12 @@ describe('RAG grounding', () => {
     const results = retrieveLocally('what is the boiling point of mercury?');
     const answer = offlineAnswer('what is the boiling point of mercury?', results, 'en');
     expect(answer).toContain("couldn't find this information");
+  });
+
+  it('requires internet instead of dumping raw excerpts', () => {
+    expect(INTERNET_REQUIRED.en).toMatch(/internet/i);
+    expect(INTERNET_REQUIRED.bn).toContain('ইন্টারনেট');
+    expect(INTERNET_REQUIRED.hi).toContain('इंटरनेट');
   });
 
   it('creates a readable chat title from the first question', () => {

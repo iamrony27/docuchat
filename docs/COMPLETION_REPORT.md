@@ -44,7 +44,7 @@ Keys in Android Keystore via `expo-secure-store`; DB stores only `secure:<id>` m
 
 ## 11. Test results
 
-`npx tsc --noEmit`: passed. `npm test`: 5 suites / 20 tests passed. `npx expo export --platform android`: passed (2074 modules). `./gradlew assembleDebug`: BUILD SUCCESSFUL in 7m 57s. Details in [TESTING.md](TESTING.md).
+`npx tsc --noEmit`: passed. `npm test`: 6 suites / 25 tests passed. `npx expo export --platform android`: passed (2074 modules). `./gradlew assembleDebug`: BUILD SUCCESSFUL in 7m 57s. Details in [TESTING.md](TESTING.md).
 
 ## 12. Expo Go status
 

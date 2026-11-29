@@ -32,7 +32,7 @@ npm run typecheck
 npm test
 ```
 
-Latest verified result: TypeScript clean, **22/22 Jest tests passing**.
+Latest verified result: TypeScript clean, **25/25 Jest tests passing**.
 
 ## Universal release APK
 
@@ -45,7 +45,7 @@ cd android
 Output: `android/app/build/outputs/apk/release/app-release.apk`
 
 Verified ABIs: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`.
-Verified manifest: `minSdkVersion=24`, `targetSdkVersion=36`, package `com.docuchat.app`, version `0.1.0 (1)`.
+Verified manifest: `minSdkVersion=24`, `targetSdkVersion=36`, package `com.docuchat.app`, source version `0.1.1 (2)`.
 
 ## Signing a release
 

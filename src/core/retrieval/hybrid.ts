@@ -1,8 +1,6 @@
 import { getDatabase } from '@/db/database';
-import { activeProvider } from '@/config/providers';
 import { embedTexts } from '../embeddings';
 import { cosineSimilarity } from '../embeddings/hash';
-import { getCloudConsent } from '../security/consent';
 import { findSimilarLearned, markLearnedUsed } from '@/db/learning';
 import { searchableText } from '../text/normalize';
 import type { RetrievalResult } from '../types';
@@ -45,8 +43,8 @@ export async function retrieve(query: string, options: RetrieveOptions = {}): Pr
   if (ftsQuery) {
     try {
       ftsRows = await db.getAllAsync<FtsRow>(
-        `SELECT f.rowid AS rowid, bm25(chunks_fts) AS score
-         FROM chunks_fts f JOIN chunks c ON c.rowid = f.rowid
+        `SELECT chunks_fts.rowid AS rowid, bm25(chunks_fts) AS score
+         FROM chunks_fts JOIN chunks c ON c.rowid = chunks_fts.rowid
          WHERE chunks_fts MATCH ?${filters.length ? ` AND ${filters.join(' AND ')}` : ''}
          ORDER BY score LIMIT 40`,
         ftsQuery,
@@ -78,12 +76,11 @@ export async function retrieve(query: string, options: RetrieveOptions = {}): Pr
   for (const row of [...rows, ...extra]) byRow.set(row.rowid, row);
   const candidates = [...byRow.values()];
 
-  const provider = await activeProvider();
-  const cloud = await getCloudConsent();
+  // Indexing always stores local hash embeddings, so queries must use the
+  // same model — remote vectors would be dimensionally incompatible offline.
   const embedding = await embedTexts([query], {
-    provider,
     inputType: 'query',
-    allowRemote: options.allowRemoteEmbeddings ?? cloud !== 'off',
+    allowRemote: false,
   });
 
   const keywordScores = new Map(ftsRows.map((r) => [r.rowid, r.score]));

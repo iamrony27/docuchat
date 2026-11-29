@@ -68,10 +68,21 @@ export default function ScannerEditor() {
         textLength: 0,
       };
       await insertDocument(doc);
-      try { await processDocument(doc.id, { allowCloudOcr: true }); } catch { /* status stored in DB */ }
-      Alert.alert('Scan saved', 'Your scanned PDF was saved and indexed.', [
-        { text: 'OK', onPress: () => router.push('/(tabs)/documents') },
-      ]);
+      let indexed = true;
+      let detail = '';
+      try {
+        await processDocument(doc.id, { allowCloudOcr: true });
+      } catch (error) {
+        indexed = false;
+        detail = error instanceof Error ? error.message : String(error);
+      }
+      Alert.alert(
+        indexed ? 'Scan saved' : 'Scan saved, indexing failed',
+        indexed
+          ? 'Your scanned PDF was saved and indexed.'
+          : `The PDF was saved, but indexing failed: ${detail}`,
+        [{ text: 'OK', onPress: () => router.push('/(tabs)/documents') }]
+      );
     } catch (error) {
       Alert.alert('Could not create PDF', error instanceof Error ? error.message : String(error));
     } finally {

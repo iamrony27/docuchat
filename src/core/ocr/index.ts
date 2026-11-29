@@ -3,6 +3,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import type { AIProviderRecord, TextBlock } from '../types';
 import { normalizeText } from '../text/normalize';
 import { isOcriaAvailable, recognizeWithOcria } from './ocria';
+import { isNetworkError } from '../network';
 
 export interface OcrResult {
   text: string;
@@ -39,7 +40,14 @@ export async function recognizeImage(imageUri: string, options: OcrOptions): Pro
     };
   }
   if (options.allowCloud && options.provider?.apiKey) {
-    return recognizeWithVision(imageUri, options.provider, pageNumber, options.signal);
+    try {
+      return await recognizeWithVision(imageUri, options.provider, pageNumber, options.signal);
+    } catch (error) {
+      if (isNetworkError(error)) {
+        throw new Error('Cloud OCR needs an internet connection. Text PDFs and DOCX files still work offline.');
+      }
+      throw error;
+    }
   }
   throw new Error(
     'OCR is unavailable. OCRia-nano-1 requires a native Development Build, or enable cloud OCR with consent in Settings.'

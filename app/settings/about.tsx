@@ -11,8 +11,8 @@ import { DEVELOPER_UPI, GITHUB_REPO_URL } from '@/config/support';
 import { hasStarredRepo, markRepoStarred, unmarkRepoStarred } from '@/core/support/starPrompt';
 import { useApp } from '@/state/AppContext';
 
-const version = Constants.expoConfig?.version ?? '0.1.0';
-const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 1;
+const version = Constants.expoConfig?.version ?? '0.1.1';
+const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 2;
 
 export default function AboutScreen() {
   const theme = useTheme();

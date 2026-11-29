@@ -1,6 +1,6 @@
 import { getDocumentAsync } from 'expo-document-picker';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -19,6 +19,8 @@ export default function UploadScreen() {
   const { t, refreshLibrary } = useApp();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
 
   const pick = async () => {
     try {
@@ -76,10 +78,21 @@ export default function UploadScreen() {
         );
       });
 
-      void enqueueIndexing(docs.map((d) => d.id), { allowCloudOcr: useCloud });
       setMessage(
         `Indexing ${docs.length} document(s) in the background — you can leave this screen.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${unsupported ? ` ${unsupported} unsupported skipped.` : ''}`
       );
+      void enqueueIndexing(docs.map((d) => d.id), { allowCloudOcr: useCloud }).then((summary) => {
+        if (!mounted.current) return;
+        if (summary.failed.length) {
+          setMessage(
+            `${summary.succeeded.length} indexed, ${summary.failed.length} failed. Open Processing queue for details.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}`
+          );
+        } else {
+          setMessage(
+            `${summary.succeeded.length} document(s) indexed.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${unsupported ? ` ${unsupported} unsupported skipped.` : ''}`
+          );
+        }
+      });
     } catch (error) {
       setBusy(false);
       Alert.alert('Import failed', error instanceof Error ? error.message : String(error));

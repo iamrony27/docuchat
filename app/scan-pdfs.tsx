@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -35,6 +35,8 @@ export default function ScanPdfsScreen() {
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   const [truncated, setTruncated] = useState(false);
   const [libraryNames, setLibraryNames] = useState<Set<string>>(new Set());
 
@@ -148,10 +150,21 @@ export default function ScanPdfsScreen() {
         );
       });
 
-      void enqueueIndexing(docs.map((doc) => doc.id), { allowCloudOcr: useCloud });
       setMessage(
         `Indexing ${docs.length} PDF${docs.length === 1 ? '' : 's'} in the background — you can leave this screen.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}${failures ? ` ${failures} unreadable.` : ''}`
       );
+      void enqueueIndexing(docs.map((doc) => doc.id), { allowCloudOcr: useCloud }).then((summary) => {
+        if (!mounted.current) return;
+        if (summary.failed.length) {
+          setMessage(
+            `${summary.succeeded.length} indexed, ${summary.failed.length} failed. Open Processing queue for details.${duplicates ? ` ${duplicates} duplicate(s) skipped.` : ''}`
+          );
+        } else {
+          setMessage(
+            `${summary.succeeded.length} PDF${summary.succeeded.length === 1 ? '' : 's'} indexed.${failures ? ` ${failures} unreadable.` : ''}`
+          );
+        }
+      });
     } catch (error) {
       Alert.alert('Import failed', error instanceof Error ? error.message : String(error));
     } finally {

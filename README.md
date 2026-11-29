@@ -13,7 +13,7 @@
   <p>
     <a href="https://github.com/iamrony27/docuchat/stargazers"><img src="https://img.shields.io/github/stars/iamrony27/docuchat?style=for-the-badge&logo=github" alt="Stars"></a>
     <a href="https://github.com/iamrony27/docuchat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/iamrony27/docuchat?style=for-the-badge" alt="License"></a>
-    <a href="docs/TESTING.md"><img src="https://img.shields.io/badge/tests-22%20passing-brightgreen?style=for-the-badge" alt="Tests passing"></a>
+    <a href="docs/TESTING.md"><img src="https://img.shields.io/badge/tests-25%20passing-brightgreen?style=for-the-badge" alt="Tests passing"></a>
     <a href="https://github.com/iamrony27/docuchat/commits/main"><img src="https://img.shields.io/github/last-commit/iamrony27/docuchat?style=for-the-badge" alt="Last commit"></a>
     <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge" alt="PRs welcome"></a>
   </p>

@@ -5,7 +5,8 @@ import { getCloudConsent, consumeOneTimeConsent } from '../security/consent';
 import { chatWithProvider, type ChatMessageInput } from '../providers/adapters';
 import { retrieve } from '../retrieval/hybrid';
 import type { ChatMessageRecord, Citation } from '../types';
-import { buildMessages, detectLanguage, NOT_FOUND, offlineAnswer } from './prompt';
+import { buildMessages, detectLanguage, INTERNET_REQUIRED, NOT_FOUND } from './prompt';
+import { isNetworkError } from '../network';
 
 export interface AnswerOptions {
   question: string;
@@ -63,21 +64,27 @@ export async function answerQuestion(options: AnswerOptions): Promise<AnswerResu
       usedCloud = true;
       if (consent === 'once') await consumeOneTimeConsent();
     } catch (error) {
-      answer = `${offlineAnswer(question, results, language)}\n\n(${
-        error instanceof Error ? error.message : 'Cloud AI unavailable'
-      })`;
+      if (options.signal?.aborted) throw error;
+      usedCloud = false;
+      grounded = false;
+      answer = isNetworkError(error)
+        ? INTERNET_REQUIRED[language]
+        : `${provider.name}: ${error instanceof Error ? error.message : 'AI provider unavailable'}`;
     }
   } else {
-    answer = offlineAnswer(question, results, language);
+    grounded = false;
+    answer = INTERNET_REQUIRED[language];
   }
 
-  const citations: Citation[] = results.slice(0, 4).map((r) => ({
-    documentId: r.documentId,
-    documentName: r.documentName,
-    pageNumber: r.pageNumber,
-    excerpt: r.excerpt.slice(0, 400),
-    score: r.hybridScore,
-  }));
+  const citations: Citation[] = grounded
+    ? results.slice(0, 4).map((r) => ({
+        documentId: r.documentId,
+        documentName: r.documentName,
+        pageNumber: r.pageNumber,
+        excerpt: r.excerpt.slice(0, 400),
+        score: r.hybridScore,
+      }))
+    : [];
 
   const message: ChatMessageRecord = {
     id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,

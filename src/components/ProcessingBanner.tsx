@@ -19,6 +19,7 @@ const STAGE_LABELS: Partial<Record<ProcessingStatus, string>> = {
 };
 
 const POLL_MS = 1000;
+const RIBBON_MS = 6000;
 
 /** Global indexing status – mounted once above the navigator so it survives screen changes. */
 export function ProcessingBanner() {
@@ -26,14 +27,30 @@ export function ProcessingBanner() {
   const { libraryVersion } = useApp();
   const ribbonRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastIndexed = useRef<number | null>(null);
+  const lastFailed = useRef<number | null>(null);
+  const failedAtStart = useRef(0);
+  const hadPending = useRef(false);
   const [pending, setPending] = useState(0);
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState<ProcessingStatus | null>(null);
   const [completed, setCompleted] = useState(false);
-  const hadPending = useRef(false);
+  const [failedNotice, setFailedNotice] = useState(false);
 
   useEffect(() => {
     let alive = true;
+
+    const showRibbon = (kind: 'completed' | 'failed') => {
+      if (ribbonRef.current) clearTimeout(ribbonRef.current);
+      setCompleted(kind === 'completed');
+      setFailedNotice(kind === 'failed');
+      ribbonRef.current = setTimeout(() => {
+        if (!alive) return;
+        setCompleted(false);
+        setFailedNotice(false);
+        ribbonRef.current = null;
+      }, RIBBON_MS);
+    };
+
     const load = async () => {
       try {
         const [stats, jobs] = await Promise.all([getStats(), listJobs()]);
@@ -42,26 +59,35 @@ export function ProcessingBanner() {
         setPending(stats.pending);
         const active = jobs.filter((job) => job.stage !== 'indexed' && job.stage !== 'failed');
         setStage(active[0]?.stage ?? null);
-        // Only the in-flight job reflects live progress. Finished jobs stay in the
-        // table with progress 1 and would otherwise pin the bar at 100%.
+        // Only in-flight jobs reflect live progress; finished jobs stay at 1.
         const pct = active.length
           ? active.reduce((sum, job) => sum + Math.min(1, Math.max(0, job.progress)), 0) / active.length
           : 0;
         setProgress(pct);
 
+        const newFailure = lastFailed.current !== null && stats.failed > lastFailed.current;
         if (stats.pending > 0) {
+          if (!hadPending.current) failedAtStart.current = stats.failed;
           hadPending.current = true;
-          setCompleted(false);
-        } else if (
-          hadPending.current ||
-          (lastIndexed.current !== null && stats.indexed > lastIndexed.current)
-        ) {
-          hadPending.current = false;
-          setCompleted(true);
           if (ribbonRef.current) clearTimeout(ribbonRef.current);
-          ribbonRef.current = setTimeout(() => { if (alive) setCompleted(false); }, 5000);
+          ribbonRef.current = null;
+          setCompleted(false);
+          setFailedNotice(false);
+        } else {
+          const failedDuringBatch = hadPending.current && stats.failed > failedAtStart.current;
+          hadPending.current = false;
+          if (newFailure || failedDuringBatch) {
+            showRibbon('failed');
+          } else if (lastIndexed.current !== null && stats.indexed > lastIndexed.current) {
+            showRibbon('completed');
+          } else if (ribbonRef.current === null) {
+            setCompleted(false);
+            setFailedNotice(false);
+          }
         }
+
         lastIndexed.current = stats.indexed;
+        lastFailed.current = stats.failed;
       } catch {
         // A status refresh must never break the app.
       }
@@ -76,7 +102,7 @@ export function ProcessingBanner() {
     };
   }, [libraryVersion]);
 
-  if (!pending && !completed) return null;
+  if (!pending && !completed && !failedNotice) return null;
 
   return (
     <View pointerEvents="none" style={[styles.wrap, { paddingTop: insets.top }]}>
@@ -91,6 +117,14 @@ export function ProcessingBanner() {
           </View>
           <Text style={styles.percent}>{Math.round(progress * 100)}%</Text>
           <ProgressBar progress={progress} color={BRAND.coral} style={styles.progress} />
+        </View>
+      ) : failedNotice ? (
+        <View style={[styles.banner, styles.failed]}>
+          <MaterialCommunityIcons name="alert-circle-outline" size={18} color="#FFFFFF" />
+          <View style={styles.text}>
+            <Text style={styles.title}>Some documents failed to index</Text>
+            <Text style={styles.sub}>Check Processing queue for details.</Text>
+          </View>
         </View>
       ) : (
         <View style={[styles.banner, styles.done]}>
@@ -129,8 +163,9 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1 },
   title: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  sub: { color: '#C9D5EE', fontSize: 11, marginTop: 2 },
+  sub: { color: '#E6ECF8', fontSize: 11, marginTop: 2 },
   percent: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   progress: { position: 'absolute', left: 14, right: 14, bottom: 4, height: 3, borderRadius: 2, backgroundColor: '#2A3E63' },
   done: { backgroundColor: BRAND.success, minHeight: 44 },
+  failed: { backgroundColor: BRAND.danger, minHeight: 48 },
 });
