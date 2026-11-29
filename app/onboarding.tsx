@@ -22,17 +22,33 @@ interface Slide {
   titleKey: TranslationKey;
   bodyKey: TranslationKey;
   color: string;
-  icon?: string;
+  /** Topic-specific icon so each step is recognizable at a glance. */
+  icon: string;
   pointsKey?: TranslationKey;
   terms?: boolean;
 }
 
 const SLIDES: Slide[] = [
-  { titleKey: 'onboard1Title', bodyKey: 'onboard1Body', color: BRAND.blush },
-  { titleKey: 'onboard2Title', bodyKey: 'onboard2Body', color: BRAND.sky },
-  { titleKey: 'onboard3Title', bodyKey: 'onboard3Body', color: BRAND.lavender },
-  { titleKey: 'onboard4Title', bodyKey: 'onboard4Body', color: BRAND.mint },
-  { titleKey: 'onboard5Title', bodyKey: 'onboard5Body', color: BRAND.butter },
+  {
+    titleKey: 'onboard1Title', bodyKey: 'onboard1Body', color: BRAND.blush,
+    icon: 'file-document-plus-outline',
+  },
+  {
+    titleKey: 'onboard2Title', bodyKey: 'onboard2Body', color: BRAND.sky,
+    icon: 'text-search',
+  },
+  {
+    titleKey: 'onboard3Title', bodyKey: 'onboard3Body', color: BRAND.lavender,
+    icon: 'database-outline',
+  },
+  {
+    titleKey: 'onboard4Title', bodyKey: 'onboard4Body', color: BRAND.mint,
+    icon: 'comment-question-outline',
+  },
+  {
+    titleKey: 'onboard5Title', bodyKey: 'onboard5Body', color: BRAND.butter,
+    icon: 'shield-lock-outline',
+  },
   {
     titleKey: 'onboard6Title', bodyKey: 'onboard6Body', pointsKey: 'onboard6Points',
     color: BRAND.mint, icon: 'lightbulb-outline',
@@ -92,7 +108,7 @@ export default function Onboarding() {
             showsVerticalScrollIndicator={false}
           >
             <View style={[styles.orb, styles.nameOrb, { backgroundColor: BRAND.sky }]}>
-              <BrandMark size={72} />
+              <MaterialCommunityIcons name="account-edit-outline" size={78} color={BRAND.navy} />
             </View>
             <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('nameTitle')}</Text>
             <Text style={[styles.body, { color: theme.colors.onSurfaceVariant }]}>{t('nameBody')}</Text>
@@ -135,11 +151,7 @@ export default function Onboarding() {
         style={styles.slide}
       >
         <View style={[styles.orb, { backgroundColor: slide.color }]}>
-          {slide.icon ? (
-            <MaterialCommunityIcons name={slide.icon as any} size={92} color={BRAND.navy} />
-          ) : (
-            <BrandMark size={120} />
-          )}
+          <MaterialCommunityIcons name={slide.icon as any} size={92} color={BRAND.navy} />
         </View>
         <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t(slide.titleKey)}</Text>
         <Text style={[styles.body, { color: theme.colors.onSurfaceVariant }]}>{t(slide.bodyKey)}</Text>
