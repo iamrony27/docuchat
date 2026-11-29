@@ -14,8 +14,8 @@ import { hasStarredRepo, markRepoStarred, unmarkRepoStarred } from '@/core/suppo
 import type { AIProviderRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
 
-const version = Constants.expoConfig?.version ?? '0.1.4';
-const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 5;
+const version = Constants.expoConfig?.version ?? '0.1.5';
+const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 6;
 
 export default function AboutScreen() {
   const theme = useTheme();

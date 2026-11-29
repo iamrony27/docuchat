@@ -13,8 +13,8 @@ import { activeProvider } from '@/config/providers';
 import type { AIProviderRecord } from '@/core/types';
 import { useApp } from '@/state/AppContext';
 
-const version = Constants.expoConfig?.version ?? '0.1.4';
-const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 5;
+const version = Constants.expoConfig?.version ?? '0.1.5';
+const versionCode = (Constants.expoConfig?.android as { versionCode?: number } | undefined)?.versionCode ?? 6;
 
 const GROUPS: {
   title: 'appearance' | 'language' | 'privacy' | 'storage' | 'about';
